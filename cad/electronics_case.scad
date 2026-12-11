@@ -11,105 +11,175 @@
 // button. Short wall at x = 0: female USB-C power inlet.
 
 // "bottom", "lid", or "both" (bottom and lid side by side).
-part = "both"; // [bottom, lid, both]
+/* [Print] */
+
+// Which piece to show and export.
+part = "both"; // [bottom:Bottom only, lid:Lid only, both:Bottom and lid side by side]
 
 // Assembled outside size. The lid skin sits on the bottom rim.
-outer_x = 200;
+/* [Case size] */
+
+// Outside length of the case.
+outer_x = 200; // [180:180 mm, 200:200 mm, 220:220 mm]
 // Clears the scan cradle on the student wall and the wrap rods on the
 // output wall, with room between them for the ESP32 and relay modules.
-outer_y = 140;
-outer_z = 55;
-wall = 2.4;
+// Outside depth of the case, student wall to partner wall.
+outer_y = 140; // [130:130 mm, 140:140 mm, 150:150 mm]
+// Outside height with the lid on.
+outer_z = 55; // [50:50 mm, 55:55 mm, 60:60 mm]
+// Wall, floor and lid thickness.
+wall = 2.4; // [2:2 mm, 2.4:2.4 mm, 3:3 mm]
 // Outside vertical corners. Flat faces keep the full outside size.
-corner_r = 6;
+// Rounding of the outside vertical corners.
+corner_r = 6; // [5:5 mm, 6:6 mm, 8:8 mm]
 // Outside bottom edges. Same 2 mm as the long edges of the simple stand.
 // Kept under the wall thickness so the floor and the sides stay flat above it.
-bottom_edge_r = 2;
+// Rounding of the outside bottom edges.
+bottom_edge_r = 2; // [1:1 mm, 1.5:1.5 mm, 2:2 mm]
 
 floor_t = wall;
 lid_t = wall;
 bottom_z = outer_z - lid_t;
 
 // Lid lip drops inside the bottom opening.
-fit_gap = 0.4;
-lip_t = 2;
-lip_h = 4;
+/* [Lid fit] */
+
+// Gap between the lid lip and the case walls. More = looser lid.
+fit_gap = 0.4; // [0.2:0.2 mm tight, 0.3:0.3 mm, 0.4:0.4 mm, 0.6:0.6 mm loose]
+// Thickness of the lid lip.
+lip_t = 2; // [1.6:1.6 mm, 2:2 mm, 2.4:2.4 mm]
+// How far the lid lip drops into the case.
+lip_h = 4; // [3:3 mm, 4:4 mm, 5:5 mm]
 // Outside bevel on the free edge, so the lip finds the opening.
-lip_lead = 0.8;
-layout_gap = 20;
+// Bevel on the lip edge so it finds the opening.
+lip_lead = 0.8; // [0.6:0.6 mm, 0.8:0.8 mm, 1:1 mm]
+// Space between bottom and lid when both are shown.
+layout_gap = 20; // [10:10 mm, 20:20 mm, 30:30 mm]
 
 // Corner bosses in the bottom; M3 clearance holes in the lid.
 // The post is only the pilot plus a short blind floor. Below that it slopes
 // into the corner walls instead of standing on the floor. The lid screws
 // load the threads; the two walls hold the post.
-m3_clear = 3.4;
-m3_tap = 2.8;
-boss_od = 12;
-boss_inset = 8;
-pilot_depth = 10;
+/* [Screws] */
+
+// Lid screw clearance hole.
+m3_clear = 3.4; // [3.2:3.2 mm snug, 3.4:3.4 mm, 3.6:3.6 mm loose]
+// Pilot hole the lid screws thread into.
+m3_tap = 2.8; // [2.5:2.5 mm tight, 2.8:2.8 mm, 3:3 mm loose]
+// Width of each corner screw post.
+boss_od = 12; // [10:10 mm, 12:12 mm]
+// Screw centre distance from the outside corner.
+boss_inset = 8; // [7:7 mm, 8:8 mm, 9:9 mm]
+// Depth of the screw pilot hole.
+pilot_depth = 10; // [8:8 mm, 10:10 mm, 12:12 mm]
 // Below the rim, so the lid sits on the wall. A 0.2 mm layer cannot close it.
-boss_top_gap = 0.4;
-boss_floor = 2;
+// How far the screw post stops below the rim.
+boss_top_gap = 0.4; // [0.3:0.3 mm, 0.4:0.4 mm, 0.6:0.6 mm]
+// Solid plastic under the pilot hole.
+boss_floor = 2; // [1.5:1.5 mm, 2:2 mm, 3:3 mm]
 // Runout into the corner. Long enough that the underside stays within
 // 45 degrees of vertical, so it prints without support.
-boss_run = 16;
+// Length of the slope under each post (keeps it support-free).
+boss_run = 16; // [16:16 mm, 18:18 mm, 20:20 mm]
 // Buried in the corner wall. The bridge from the post to this nub closes
 // the gap between the post and the inner fillet.
-nub_d = 1.6;
+// Small anchor joining each post to the corner wall.
+nub_d = 1.6; // [1.2:1.2 mm, 1.6:1.6 mm, 2:2 mm]
 
-// Scan switch: a 3.5 mm jack pushes in through a 9.1 mm hole. The cradle is
+/* [Scan switch jack] */
+
+// Which jack you have. Panel-mount (with a nut) matches the parts list and
+// wiring. Inline (a barrel on a cord) uses the printed cradle instead.
+scan_jack = "panel"; // [panel:Panel-mount jack with nut, inline:Inline jack in a printed cradle]
+
+// Hole for a panel-mount jack. Measure the threads.
+panel_jack_hole = 6.2; // [6.2:6.2 mm (M6 thread), 6.5:6.5 mm (loose M6), 8.2:8.2 mm (M8 thread)]
+
+// Inline style: a 3.5 mm jack pushes in through a 9.1 mm hole. The cradle is
 // a hair larger and as deep as the jack cylinder. A shoulder stops the
 // cylinder. The cord leaves through that shoulder. The passage is open at
 // the top so the lead drops in. A round cord binds in a passage of its own
 // width, so the opening is 0.4 mm larger and no more.
-jack_d = 9.1;
-jack_cradle_clear = 0.4;
-jack_body_len = 27.3;
-jack_cradle_wall = 2.4;
-jack_stop_t = 4;
-cradle_bite = 0.2;
+// Hole for an inline jack barrel (inline style only).
+jack_d = 9.1; // [8.6:8.6 mm, 9.1:9.1 mm, 9.6:9.6 mm]
+// Extra room in the inline cradle around the barrel.
+jack_cradle_clear = 0.4; // [0.2:0.2 mm, 0.4:0.4 mm, 0.6:0.6 mm]
+// Length of the inline jack barrel. Measure yours.
+jack_body_len = 27.3; // [22:22 mm, 25:25 mm, 27.3:27.3 mm, 30:30 mm]
+// Cradle wall thickness (inline style only).
+jack_cradle_wall = 2.4; // [2:2 mm, 2.4:2.4 mm, 3:3 mm]
+// Shoulder at the back of the inline cradle.
+jack_stop_t = 4; // [3:3 mm, 4:4 mm, 5:5 mm]
+// How far the cradle overlaps the wall so they fuse.
+cradle_bite = 0.2; // [0.1:0.1 mm, 0.2:0.2 mm, 0.4:0.4 mm]
 // Lead in the scan-jack cradle. Output cords use output_cord_d, not this.
-cord_diameter = 6.6;
-cord_clear = 0.4;
+// Thickness of the inline jack's cord. Measure yours.
+cord_diameter = 6.6; // [4:4 mm, 5:5 mm, 6:6 mm, 6.6:6.6 mm]
+// Extra room around that cord.
+cord_clear = 0.4; // [0.2:0.2 mm, 0.4:0.4 mm]
 
 // Pause/resume. button_d is the finished hole diameter. The hold button is gone.
-button_d = 13.4;
-button_back = 9;
-button_back_gap = 7.55;
-button_back_t = 2.4;
+/* [Pause button] */
+
+// Hole for the pause button. Measure the button bushing.
+button_d = 13.4; // [12:12 mm, 12.4:12.4 mm, 13.4:13.4 mm, 16.2:16.2 mm]
+// Size of the button's back stop.
+button_back = 9; // [7:7 mm, 9:9 mm, 11:11 mm]
+// Space behind the wall for the button body.
+button_back_gap = 7.55; // [6:6 mm, 7.55:7.55 mm, 9:9 mm]
+// Thickness of the button back stop.
+button_back_t = 2.4; // [2:2 mm, 2.4:2.4 mm, 3:3 mm]
 // Rails beside each button. Facing the partner wall from outside, +X is
 // left, so the station's left wall is the +X rail of the pause button.
-button_rail = 2.4;
-button_rail_gap = 0.8;
-button_bar_t = 2.4;
+// Thickness of the rails beside the button.
+button_rail = 2.4; // [2:2 mm, 2.4:2.4 mm, 3:3 mm]
+// Gap between the rails and the button.
+button_rail_gap = 0.8; // [0.4:0.4 mm, 0.8:0.8 mm, 1.2:1.2 mm]
+// Thickness of the bar across the button backing.
+button_bar_t = 2.4; // [2:2 mm, 2.4:2.4 mm, 3:3 mm]
 
 // Female USB-C power inlet on the short wall at x = 0 (the numeral 1 end),
 // the same side as before. usb_z is the center of the opening above the
 // outside bottom. The bottom of the cutout is the resting edge of the
 // connector body, usb_floor_gap above the interior floor (z = floor_t).
-usb_w = 13.2;
-usb_h = 8;
-usb_clear = 2;
-usb_floor_gap = 3;
+/* [USB-C power] */
+
+// Width of the USB-C inlet opening.
+usb_w = 13.2; // [9.4:9.4 mm bare connector, 13.2:13.2 mm breakout, 15:15 mm]
+// Height of the USB-C inlet opening.
+usb_h = 8; // [3.6:3.6 mm bare connector, 8:8 mm breakout, 10:10 mm]
+// Space between the opening and its labels.
+usb_clear = 2; // [1.5:1.5 mm, 2:2 mm, 3:3 mm]
+// Height of the opening's bottom above the inside floor.
+usb_floor_gap = 3; // [3:3 mm]
 usb_z = floor_t + usb_floor_gap + usb_h / 2;
 usb_y = outer_y / 2;
 
 // Four output cords, one per choice. The student-wall input jacks that
 // used to share this spacing are gone.
-option_count = 4;
-jack_margin = 40;
+/* [Outputs] */
+
+// Number of output cords.
+option_count = 4; // [4:4]
+// Distance from each end to the first and last cord hole.
+jack_margin = 40; // [30:30 mm, 40:40 mm, 50:50 mm]
 // Scan-jack center height. Was 16, under the four input jacks at 28.
 // Those jacks are removed, so the scan jack moves up into that open wall.
-scan_z = 32;
+// Height of the scan jack centre.
+scan_z = 32; // [28:28 mm, 32:32 mm, 36:36 mm]
 // Center height of each output cord hole.
-output_z = 40;
+// Height of the output cord holes.
+output_z = 40; // [36:36 mm, 40:40 mm, 44:44 mm]
 // Round hole the output cord passes through. The plug stays outside.
-output_cord_d = 4;
-control_z = 16;
+// Output cord hole size. The plug stays outside.
+output_cord_d = 4; // [3.5:3.5 mm, 4:4 mm, 5:5 mm]
+// Height of the pause button centre.
+control_z = 16; // [14:14 mm, 16:16 mm, 18:18 mm]
 
 // Facing the partner wall from outside, left is +X.
 // Pause/resume of the selection. The hole stays here; the labels shift.
-pause_x = 140;
+// Position of the pause button along the partner wall.
+pause_x = 140; // [120:120 mm, 140:140 mm, 160:160 mm]
 
 // One pair of rods per output cord, centered on that hole. Four cords,
 // eight rods. The foot is wider than the shaft and runs through the floor
@@ -118,53 +188,96 @@ pause_x = 140;
 // Height was 22 mm. The posts now stop wrap_rod_lid_gap under the lid's
 // inner face (the rim, at bottom_z). The lid lip hangs lower, but only
 // along the wall, inboard of these posts, so it does not limit the height.
-wrap_rod_d = 8;
-wrap_rod_lid_gap = 2.5;
+/* [Cord wrap rods] */
+
+// Width of the cord-wrap rods.
+wrap_rod_d = 8; // [6:6 mm, 8:8 mm, 10:10 mm]
+// Gap between the rod tops and the lid.
+wrap_rod_lid_gap = 2.5; // [2:2 mm, 2.5:2.5 mm, 3:3 mm]
 wrap_rod_h = bottom_z - wrap_rod_lid_gap;
-wrap_rod_clear = 8;
+// Space between the two rods of a pair.
+wrap_rod_clear = 8; // [6:6 mm, 8:8 mm, 10:10 mm]
 wrap_rod_pitch = wrap_rod_d + wrap_rod_clear;
-wrap_rod_foot_extra = 2;
-wrap_rod_foot_gap = 2;
+// How much wider each rod's foot is than the rod.
+wrap_rod_foot_extra = 2; // [1:1 mm, 2:2 mm, 3:3 mm]
+// Space between the rod feet and the button backing.
+wrap_rod_foot_gap = 2; // [1:1 mm, 2:2 mm, 3:3 mm]
 
 // Stand bolts through the lid. enclosure/stand.scad uses these same centers.
-stand_bolt_y = 94;
+/* [Stand and harness (from Switch2Select)] */
+
+// Stand bolt row position (from the Switch2Select stand).
+stand_bolt_y = 94; // [94:94 mm]
 stand_bolt_xs = [28, 64, 136, 172];
 
 // Card-ring harness enters through the lid. stand.scad repeats this opening.
-ring_port_x = 114;
-ring_port_y = 96;
-ring_port_w = 12;
-ring_port_h = 10;
+// Card-ring harness opening, along the length.
+ring_port_x = 114; // [114:114 mm]
+// Card-ring harness opening, across the depth.
+ring_port_y = 96; // [96:96 mm]
+// Card-ring harness opening width.
+ring_port_w = 12; // [10:10 mm, 12:12 mm, 14:14 mm]
+// Card-ring harness opening height.
+ring_port_h = 10; // [8:8 mm, 10:10 mm, 12:12 mm]
 
 // Hole across the cradle, just under the jack. 4 mm clears a small zip tie.
 // The center sits less than a radius below the seat, so the hole opens
 // into the channel and the tie can loop the jack body.
-zip_d = 4;
-zip_seat_drop = 0.6;
+// Zip-tie hole under the inline cradle.
+zip_d = 4; // [3:3 mm, 4:4 mm]
+// How far that hole sits below the jack seat.
+zip_seat_drop = 0.6; // [0.4:0.4 mm, 0.6:0.6 mm, 1:1 mm]
 
 // Proud height of the raised Latin letters. The sink embeds them in the wall.
-raise_h = 0.8;
-raise_sink = 0.2;
-numeral_size = 6;
-numeral_dx = 12;
-mark_gap = 2.2;
-label_font = "Liberation Sans:style=Bold";
+/* [Labels] */
+
+// Height of the raised print letters.
+raise_h = 0.8; // [0.8:0.8 mm]
+// How far the letters sink into the wall so they fuse.
+raise_sink = 0.2; // [0.2:0.2 mm, 0.4:0.4 mm]
+// Size of the raised print.
+numeral_size = 6; // [5:5 mm, 6:6 mm, 7:7 mm]
+// Distance from each cord hole to its numeral.
+numeral_dx = 12; // [10:10 mm, 12:12 mm, 14:14 mm]
+// Space between a hole and its label.
+mark_gap = 2.2; // [1.8:1.8 mm, 2.2:2.2 mm, 3:3 mm]
+// Weight of the raised print (Liberation Sans).
+label_style = "Bold"; // [Bold:Bold, Regular:Regular]
 
 // Grade 1 braille, uncontracted: one cell per letter, and a number sign
-// plus one cell per digit. Dot shape matches the Switch2Select braille.
-// Proud height is 0.8 mm so an FDM layer can form the cap.
-braille_dot_d = 1.5;
-braille_dot_h = 0.8;
-braille_dot_spacing = 2.5;
-braille_cell_spacing = 6.5;
-braille_gap = 2;
-braille_embed = 0.04;
-braille_fn = 32;
+// plus one cell per digit. Rod with a hemisphere cap: 1.6 mm base,
+// 0.9 mm tall, 2.5 mm dot spacing, 6.5 mm cell spacing.
+/* [Braille] */
 
-grill_x = 42;
-grill_y = 32;
-grill_slot_w = 3;
-grill_slot_n = 7;
+// Braille dot base diameter.
+braille_dot_d = 1.6; // [1.6:1.6 mm (standard), 1.5:1.5 mm]
+// Braille dot height.
+braille_dot_h = 0.9; // [0.9:0.9 mm (standard), 0.8:0.8 mm]
+// Distance between dots in a cell.
+braille_dot_spacing = 2.5; // [2.5:2.5 mm]
+// Distance between cells.
+braille_cell_spacing = 6.5; // [6.5:6.5 mm, 6.2:6.2 mm, 6:6 mm]
+// Space between the braille and its print label.
+braille_gap = 2; // [1.5:1.5 mm, 2:2 mm, 3:3 mm]
+// How far each dot sinks into the wall so it fuses.
+braille_embed = 0.04; // [0.04:0.04 mm, 0.1:0.1 mm]
+// Smoothness of the dots. Higher is rounder but slower.
+braille_fn = 32; // [24:24, 32:32, 48:48]
+
+/* [Lid grill] */
+
+// Speaker grill length in the lid.
+grill_x = 42; // [0:No grill, 32:32 mm, 42:42 mm, 52:52 mm]
+// Speaker grill width in the lid.
+grill_y = 32; // [24:24 mm, 32:32 mm, 40:40 mm]
+// Width of each grill slot.
+grill_slot_w = 3; // [2:2 mm, 3:3 mm, 4:4 mm]
+// Number of grill slots.
+grill_slot_n = 7; // [5:5, 7:7, 9:9]
+
+/* [Hidden] */
+
+label_font = str("Liberation Sans:style=", label_style);
 
 button_mark_z = control_z + button_d / 2 + mark_gap + numeral_size / 2;
 grill_slot_rib = (grill_y - grill_slot_n * grill_slot_w) / (grill_slot_n - 1);
@@ -180,7 +293,8 @@ student_cradle_end = wall + jack_body_len + jack_stop_t;
 braille_dot_r = braille_dot_d / 2;
 
 // Print sits just under the scan jack. Braille spelling "scan" is under that.
-scan_text_z = scan_z - jack_d / 2 - mark_gap - numeral_size / 2;
+scan_hole_d = scan_jack == "panel" ? panel_jack_hole : jack_d;
+scan_text_z = scan_z - scan_hole_d / 2 - mark_gap - numeral_size / 2;
 scan_braille_z = scan_text_z - numeral_size / 2 - braille_gap - braille_dot_r;
 // Digit braille is above its numeral.
 choice_braille_z = output_z + numeral_size / 2 + braille_gap
@@ -342,7 +456,7 @@ module slot_x(y, z, w, h, x0, depth) {
 
 module student_cutouts() {
   // Scan switch only. The four input-method jacks are not cut.
-  hole_y(outer_x / 2, scan_z, jack_d, -1, wall + 2);
+  hole_y(outer_x / 2, scan_z, scan_hole_d, -1, wall + 2);
   // LED-strip port. Rectangular through-cut: front_cut_w along X,
   // front_cut_h vertical. Female 3-prong: +5 V, DO/DIN, GND.
   slot_y(front_cut_x, front_cut_z, front_cut_w, front_cut_h, -1, wall + 2);
@@ -418,9 +532,10 @@ module jack_zip_cut(x, z, y_inner, inward) {
 }
 
 module student_jack_hardware() {
-  // Scan cradle only. The buttress still runs to the floor so the higher
-  // cradle is attached, the same way the low cradle was.
-  difference() {
+  // Scan cradle only, for the inline jack. A panel-mount jack needs only
+  // the hole and its nut. The buttress still runs to the floor so the
+  // higher cradle is attached, the same way the low cradle was.
+  if (scan_jack == "inline") difference() {
     union() {
       jack_cradle(outer_x / 2, scan_z, wall, 1);
       jack_buttress(outer_x / 2, scan_z, wall, 1);
@@ -838,8 +953,8 @@ assert(
     < outer_y - wall - fit_gap - lip_t - 2,
   "wrap rod feet must stay clear of the lid lip"
 );
-assert(abs(braille_dot_d - 1.5) < 0.001, "braille dot diameter must be 1.5 mm");
-assert(abs(braille_dot_h - 0.8) < 0.001, "braille dot height must be 0.8 mm");
+assert(braille_dot_d >= 1.5 && braille_dot_d <= 1.6, "braille dot diameter must be 1.5 to 1.6 mm");
+assert(braille_dot_h >= 0.8 && braille_dot_h <= 0.9, "braille dot height must be 0.8 to 0.9 mm");
 assert(abs(braille_dot_spacing - 2.5) < 0.001, "braille dot pitch must be 2.5 mm");
 assert(
   braille_cell_spacing >= 6 && braille_cell_spacing <= 6.5,
@@ -847,7 +962,7 @@ assert(
 );
 assert(abs(raise_h - 0.8) < 0.001, "raised print height must be 0.8 mm");
 assert(
-  scan_text_z + numeral_size / 2 + 1 < scan_z - jack_d / 2 &&
+  scan_text_z + numeral_size / 2 + 1 < scan_z - scan_hole_d / 2 &&
     scan_braille_z + braille_dot_r + 1 < scan_text_z - numeral_size / 2 &&
     scan_braille_z - 2 * braille_dot_spacing - braille_dot_r > bottom_edge_r + 2 &&
     outer_x / 2 - scan_text_w / 2 > corner_r,
