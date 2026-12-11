@@ -151,9 +151,14 @@ class CmdCallbacks : public NimBLECharacteristicCallbacks {
 
 void setupConfigService(NimBLEServer* server) {
   NimBLEService* svc = server->createService(SVC_UUID);
-  cfgChar    = svc->createCharacteristic(CFG_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE);
-  statusChar = svc->createCharacteristic(STATUS_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
-  cmdChar    = svc->createCharacteristic(CMD_UUID, NIMBLE_PROPERTY::WRITE);
+  // Encrypted: only a bonded device can read or write (matches main.cpp).
+  cfgChar    = svc->createCharacteristic(CFG_UUID,
+                 NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_ENC |
+                 NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_ENC);
+  statusChar = svc->createCharacteristic(STATUS_UUID,
+                 NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_ENC | NIMBLE_PROPERTY::NOTIFY);
+  cmdChar    = svc->createCharacteristic(CMD_UUID,
+                 NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_ENC);
   cfgChar->setCallbacks(&cfgCallbacks);
   cmdChar->setCallbacks(&cmdCallbacks);
 

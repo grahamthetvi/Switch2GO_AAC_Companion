@@ -4,7 +4,7 @@ ESP32 single-switch light scanner for a trifold choice board. It lights up to fo
 
 This device is **not** the four-switch `Switch2GO-XXXX` dongle. It advertises as **AAC Scanner**. The iPad app lives in a separate repo.
 
-Nothing in this project has been run on hardware. Behavior and flash commands in this file follow [firmware/src/main.cpp](file:///home/grahamthetvi/Projects/Switch2GO_AAC_Companion/firmware/src/main.cpp) and [firmware/platformio.ini](file:///home/grahamthetvi/Projects/Switch2GO_AAC_Companion/firmware/platformio.ini). Work through [Build stages](#build-stages) on the bench before using it with a student.
+Nothing in this project has been run on hardware. Behavior and flash commands in this file follow [firmware/src/main.cpp](firmware/src/main.cpp) and [firmware/platformio.ini](firmware/platformio.ini). Work through [Build stages](#build-stages) on the bench before using it with a student.
 
 A trifold has four physical positions: 1 on the left panel, 2 and 3 on the middle panel, 4 on the right panel. Each position has three LEDs inside a printed hood. The student sees a patch of light on the choice. One ordinary 3.5 mm switch selects. A pause button on the case stops the scan. Settings come from the iPad app over Bluetooth and are stored on the ESP32.
 
@@ -13,10 +13,10 @@ A trifold has four physical positions: 1 on the left panel, 2 and 3 on the middl
 Requires [PlatformIO](https://platformio.org/) (`pio` on the PATH). From this repo:
 
 ```
-cd firmware  
-pio run -e scanner            \# compile  
-pio run -e scanner -t upload  \# flash  
-pio device monitor            \# 115200 baud
+cd firmware
+pio run -e scanner            # compile
+pio run -e scanner -t upload  # flash
+pio device monitor            # 115200 baud
 ```
 
 Bench sketches are the files in `firmware/src/stages/`. Upload the matching env. Do not paste those files into a new sketch.
@@ -58,6 +58,7 @@ Quantities are approximate. Rows marked owned are parts already on hand. Prices 
 | 1 | 1000 µF electrolytic capacitor, 10 V or 16 V | Across the port’s +5 V and GND. The stripe is the negative leg. |
 | 2–4 | 100 nF ceramic capacitors | Optional decoupling near the ESP32 and the level shifter. |
 | 1 | 330–470 Ω resistor | In series with LED data, between the level shifter and the port’s DO/DIN contact. |
+| 4 | 10 kΩ resistor, 1/4 W | Pull-down from each relay IN pin to GND, so a relay stays off while the ESP32 boots, resets, or is unplugged. |
 | 4–6 | 1 kΩ resistors | Series resistor on the switch input, and transistor bases if you build that fallback. |
 | 1 | Schottky diode, 1N5817 or 1N5819 | Optional. Stops the computer’s USB from feeding the LED and relay rail while you program. |
 | 1 | Panel-mount 3.5 mm mono female jack | Student switch. A stereo jack works if you leave the ring lug unconnected. |
@@ -107,7 +108,7 @@ ESP32 pins swing between 0 V and 3.3 V. Do not put 5 V onto an ESP32 pin. Power 
 
 Every GND joins one common ground: USB GND, ESP32 GND, LED white wire, both relay modules’ DC−, and the level shifter GND. Signals are meaningless until those grounds are tied.
 
-Dry-contact terminals (relay COM and NO, and both lugs of the student jack) connect only to each other through the switch or the relay. They never touch +5 V or GND.
+Relay COM and NO are dry contacts. They connect only to each other through the relay and to their own output cord. They never touch +5 V, GND, or the ESP32. The student switch jack is different: its tip goes to GPIO32 and its sleeve goes to GND, as shown under [Student switch](#student-switch).
 
 Before the first power-up of any new wiring, set the meter to continuity and touch +5 V and GND. A steady beep is a short. Fix it before you plug in the bank. A short chirp after the 1000 µF capacitor is fitted is the capacitor charging.
 
@@ -160,25 +161,25 @@ Leave these pins unwired:
 
 - EN is reset. It reboots the chip and drops Bluetooth. It is not the pause button.
 
-```
-flowchart LR  
-  PB\["Power bank 5V 3A"\] --\>|USB cable| USBC\["USB-C breakout plus 5.1k CC resistors"\]  
-  USBC --\> FUSE\["Fuse about 1.5-2A"\] --\> PSW\["Power switch optional"\] --\> RAIL\["+5V rail and 1000uF cap"\]  
-  RAIL --\> ESP\["ESP32 VIN"\]  
-  RAIL --\> PORT\["Port +5V, DO/DIN, GND"\]  
-  PORT --\> LEDS\["12x WS2812E"\]  
-  RAIL --\> RA\["Relay A"\]  
-  RAIL --\> RB\["Relay B"\]  
-  RAIL --\> LS\["Level shifter HV"\]  
-  ESP --\>|3V3 and GPIO18| LS  
-  LS --\>|"330-470 ohm"| PORT  
-  ESP --\>|GPIO25 GPIO26| RA  
-  ESP --\>|GPIO27 GPIO14| RB  
-  SWJ\["Switch jack tip"\] --\>|GPIO32| ESP  
-  BTN\["Pause button"\] --\>|GPIO33| ESP  
-  RA --\>|COM and NO| C12\["Cords 1 and 2"\] --\> PSB1\["Power select box 1"\]  
-  RB --\>|COM and NO| C34\["Cords 3 and 4"\] --\> PSB2\["Power select box 2"\]  
-  ESP -.-\>|BLE keyboard and config| IPAD\["iPad"\]
+```mermaid
+flowchart LR
+  PB["Power bank 5V 3A"] -->|USB cable| USBC["USB-C breakout plus 5.1k CC resistors"]
+  USBC --> FUSE["Fuse about 1.5-2A"] --> PSW["Power switch optional"] --> RAIL["+5V rail and 1000uF cap"]
+  RAIL --> ESP["ESP32 VIN"]
+  RAIL --> PORT["Port +5V, DO/DIN, GND"]
+  PORT --> LEDS["12x WS2812E"]
+  RAIL --> RA["Relay A"]
+  RAIL --> RB["Relay B"]
+  RAIL --> LS["Level shifter HV"]
+  ESP -->|3V3 and GPIO18| LS
+  LS -->|"330-470 ohm"| PORT
+  ESP -->|GPIO25 GPIO26| RA
+  ESP -->|GPIO27 GPIO14| RB
+  SWJ["Switch jack tip"] -->|GPIO32| ESP
+  BTN["Pause button"] -->|GPIO33| ESP
+  RA -->|COM and NO| C12["Cords 1 and 2"] --> PSB1["Power select box 1"]
+  RB -->|COM and NO| C34["Cords 3 and 4"] --> PSB2["Power select box 2"]
+  ESP -.->|BLE keyboard and config| IPAD["iPad"]
 ```
 
 ## Power
@@ -190,6 +191,8 @@ In normal scanning only one position is lit (three LEDs). The firmware caps brig
 ### USB-C CC resistors
 
 This USB-C breakout does not include CC resistors. Its pads are labeled V+, D−, D+, CC1, V−, and SH. There is no CC2 pad. Solder 4.7 kΩ, then 330 Ω, then 68 Ω, in series from CC1 to V−. That string is about 5.1 kΩ. One 5.1 kΩ resistor from CC1 to V− is the same connection. Leave D+, D−, and SH open. A breakout that also has a CC2 pad needs a second 5.1 kΩ from CC2 to GND. Without the pull-down, a USB-C-to-C cable usually leaves V+ at 0 V. Add the resistor before the Stage 1 voltage check. A USB-A-to-C cable can still power the breakout if you are only proving the rest of the rail, because a USB-A source does not need the CC resistor.
+
+With only CC1 pulled down, a USB-C-to-C cable powers the breakout in one plug orientation only. Flip the plug and the cable’s CC wire lands on the missing CC2, so the power bank sees nothing and V+ stays at 0 V. Either always use a USB-A-to-C cable from the power bank, or use a breakout that has both CC1 and CC2 pads with a 5.1 kΩ on each, which works in both orientations.
 
 ### Power wiring
 
@@ -259,22 +262,22 @@ Test: run a normal scan for 30–60 minutes through a USB power meter and watch 
 Optional keep-alive, only after that test fails. A logic-level N-MOSFET switches a 47 Ω 1 W resistor across 5 V (about 100 mA, about 0.5 W while on) for 0.5 s every 15 s. GPIO4 drives the gate. The resistor gets warm; give it air. `KEEPALIVE\_ENABLED` in `firmware/src/main.cpp` is `false` until you build this circuit. Shorten the pulse until the bank just stays awake. Do not raise LED brightness to keep the bank on. That changes what the student sees.
 
 ```
-+5 V rail --\[47 Ω 1 W\]-- drain  
-GPIO4 --\[100 Ω\]-- gate     logic-level N-MOSFET  
-gate --\[100 kΩ\]-- GND      (holds the MOSFET off at boot)  
++5 V rail --[47 Ω 1 W]-- drain
+GPIO4 --[100 Ω]-- gate     logic-level N-MOSFET
+gate --[100 kΩ]-- GND      (holds the MOSFET off at boot)
 source -------------------- GND
 ```
 
 ## Wiring
 
 ```
-GPIO18 --\> shifter LV1 -\> HV1 --\> 330–470 Ω --\> port (+5 V, DO/DIN, GND) --\> LED group 1 -\> 2 -\> 3 -\> 4  
-GPIO25 --\> Relay A IN1  == COM/NO ==\> cord 1 --\> power select box \#1  
-GPIO26 --\> Relay A IN2  == COM/NO ==\> cord 2 --\> power select box \#1  
-GPIO27 --\> Relay B IN1  == COM/NO ==\> cord 3 --\> power select box \#2  
-GPIO14 --\> Relay B IN2  == COM/NO ==\> cord 4 --\> power select box \#2  
-GPIO32 \<-- student switch jack tip    (sleeve to GND)  
-GPIO33 \<-- pause button               (other leg to GND)
+GPIO18 --> shifter LV1 -> HV1 --> 330–470 Ω --> port (+5 V, DO/DIN, GND) --> LED group 1 -> 2 -> 3 -> 4
+GPIO25 --> Relay A IN1  == COM/NO ==> cord 1 --> power select box #1
+GPIO26 --> Relay A IN2  == COM/NO ==> cord 2 --> power select box #1
+GPIO27 --> Relay B IN1  == COM/NO ==> cord 3 --> power select box #2
+GPIO14 --> Relay B IN2  == COM/NO ==> cord 4 --> power select box #2
+GPIO32 <-- student switch jack tip    (sleeve to GND)
+GPIO33 <-- pause button               (other leg to GND)
 ```
 
 ### Data connections
@@ -370,18 +373,18 @@ The owned part is the HiLetgo 4-channel I2C bidirectional module (BSS138 and pul
 - HV1 through 330–470 Ω to the port’s DO/DIN contact, which goes to the green DIN of the first LED group
 
 ```
-ESP32 3V3  ------------------\> LV  
-ESP32 GND  ------------------\> GND          HiLetgo shifter  
-+5 V rail  ------------------\> HV  
-GND rail   ------------------\> GND  
-ESP32 GPIO18 ----------------\> LV1  
-                                 HV1 --\[330–470 Ω\]--\> port DO/DIN --\> group 1 DIN  
-  
-+5 V rail --+-- port +5 V  --\> group 1 +5 V  
-            |  (+)  
-         \[1000 µF\]  
-            |  (stripe −)  
-GND rail  --+-- port GND   --\> group 1 GND
+ESP32 3V3  ------------------> LV
+ESP32 GND  ------------------> GND          HiLetgo shifter
++5 V rail  ------------------> HV
+GND rail   ------------------> GND
+ESP32 GPIO18 ----------------> LV1
+                                 HV1 --[330–470 Ω]--> port DO/DIN --> group 1 DIN
+
++5 V rail --+-- port +5 V  --> group 1 +5 V
+            |  (+)
+         [1000 µF]
+            |  (stripe −)
+GND rail  --+-- port GND   --> group 1 GND
 ```
 
 These modules were made for slow buses such as I2C. WS2812 data is 800 kHz, with pulses around 0.4 µs, and the rising edge depends on pull-up resistors. Flicker, wrong colors, or later groups misbehaving are the signs it is too slow. That speed check is Stage 3 and is still open. Fallbacks are at the end of this section. The 330–470 Ω resistor stays between the shifter and the port’s DO/DIN contact either way.
@@ -403,12 +406,12 @@ Firmware index order, first LED in the chain is index 0:
 
 
 ```
-LEFT                    MIDDLE                         RIGHT  
-\[hood 1 / pos 1\]        \[hood 2 / pos 2\] \[hood 3\]      \[hood 4 / pos 4\]  
-LEDs 0-2                LEDs 3-5         LEDs 6-8      LEDs 9-11  
-  
-Case port -\> G1 DIN .. G1 DOUT -\> G2 DIN .. G2 DOUT -\> G3 DIN .. G3 DOUT -\> G4 DIN  
-Each link is three wires: +5 V (22 AWG), GND (22 AWG), DATA (24–26 AWG).  
+LEFT                    MIDDLE                         RIGHT
+[hood 1 / pos 1]        [hood 2 / pos 2] [hood 3]      [hood 4 / pos 4]
+LEDs 0-2                LEDs 3-5         LEDs 6-8      LEDs 9-11
+
+Case port -> G1 DIN .. G1 DOUT -> G2 DIN .. G2 DOUT -> G3 DIN .. G3 DOUT -> G4 DIN
+Each link is three wires: +5 V (22 AWG), GND (22 AWG), DATA (24–26 AWG).
 Put a 3-pin connector at each trifold fold.
 ```
 
@@ -425,18 +428,21 @@ H mode is the one to use with a 3.3 V GPIO. In L mode the optocoupler LED is typ
 Whether 3.3 V reliably clicks these boards in H mode is still a bench test (Stage 6). Do that test before you trust a channel.
 
 ```
-+5 V rail ----\> DC+ (VCC)  
-GND rail  ----\> DC− (GND)     Jumper CH1: H    Jumper CH2: H  
-GPIO25    ----\> IN1           (board B uses GPIO27 and GPIO14, cords 3 and 4)  
-GPIO26    ----\> IN2  
-  
-CH1  COM o---- cord 1 TIP  
-     NO  o---- cord 1 SLEEVE  
-     NC     unused  
-CH2  COM o---- cord 2 TIP  
-     NO  o---- cord 2 SLEEVE  
++5 V rail ----> DC+ (VCC)
+GND rail  ----> DC− (GND)     Jumper CH1: H    Jumper CH2: H
+GPIO25    ----> IN1           (board B uses GPIO27 and GPIO14, cords 3 and 4)
+GPIO26    ----> IN2
+IN1, IN2  --[10 kΩ]-- GND     (one pull-down per IN pin)
+
+CH1  COM o---- cord 1 TIP
+     NO  o---- cord 1 SLEEVE
+     NC     unused
+CH2  COM o---- cord 2 TIP
+     NO  o---- cord 2 SLEEVE
      NC     unused
 ```
+
+Each IN pin gets a 10 kΩ pull-down to GND. The ESP32 pins float for a moment at power-up and reset, and with the ESP32 unplugged the IN pins float completely. The pull-down holds the relay off in those moments.
 
 COM and NO never touch +5 V, GND, or the ESP32. Polarity of COM versus NO does not change a dry contact. Wiring tip to COM and sleeve to NO on every cord makes faults easier to find.
 
@@ -453,12 +459,12 @@ Plugging or unplugging a plug can briefly short tip to sleeve and look like a pr
 Jacks differ. Plug in a mono cable and use continuity to see which lug beeps to the tip and which to the sleeve. Do this on your jack rather than trusting a drawing.
 
 ```
-Student switch ==\> \[panel 3.5 mm jack\]  
-  TIP lug    --\[1 kΩ optional\]--\> GPIO32 (INPUT\_PULLUP)  
-                      |  
-               \[100 nF optional\]  
-                      |  
-  SLEEVE lug ---------+----------\> GND
+Student switch ==> [panel 3.5 mm jack]
+  TIP lug    --[1 kΩ optional]--> GPIO32 (INPUT_PULLUP)
+                      |
+               [100 nF optional]
+                      |
+  SLEEVE lug ---------+----------> GND
 ```
 
 ### Pause button
@@ -466,7 +472,7 @@ Student switch ==\> \[panel 3.5 mm jack\]
 BOOT is GPIO0. Holding it low at reset puts the ESP32 in firmware-download mode, and the button sits on the module inside the case. EN resets the chip and drops Bluetooth. The pause control is a separate panel button on GPIO33 to GND, using the internal pull-up. It has no boot effect.
 
 ```
-GPIO33 (INPUT\_PULLUP) ------o  normally open momentary  o------ GND
+GPIO33 (INPUT_PULLUP) ------o  normally open momentary  o------ GND
 ```
 
 Hold this button while power is applied to start config-only Bluetooth (no keyboard). That path is the iOS fallback in the BLE section. A normal press, after boot, pauses and resumes.
@@ -490,8 +496,8 @@ With two choices the firmware lights positions 2 and 3, so one cord goes to box 
 A stereo plug in a mono jack lets the ring touch the sleeve. That is harmless here. The cord wires still go only to COM and NO.
 
 ```
-Relay COM o---- tip wire ----+  
-                              +=== 3.5 mm mono plug ===\> power select box  
+Relay COM o---- tip wire ----+
+                              +=== 3.5 mm mono plug ===> power select box
 Relay NO  o---- sleeve wire -+
 ```
 
@@ -510,8 +516,8 @@ Use these only when the matching bench stage fails. They are untested, same as t
 **Relay input, if the 3.3 V touch test does not click.** One NPN per channel (2N2222 or 2N3904), jumper on L:
 
 ```
-GPIO --\[1 kΩ\]-- base  
-emitter ----------- GND  
+GPIO --[1 kΩ]-- base
+emitter ----------- GND
 collector -------- relay IN
 ```
 
@@ -530,8 +536,8 @@ Stop at the first stage that fails. The pass line is the gate to the next stage.
 Install PlatformIO. From `firmware/`:
 
 ```
-pio run -e scanner  
-pio run -e stage4\_switch -t upload  
+pio run -e scanner
+pio run -e stage4_switch -t upload
 pio device monitor
 ```
 
@@ -539,7 +545,7 @@ pio device monitor
 
 ### Stage 1: Power rail, ESP32 not attached yet
 
-Wire USB-C breakout, with both 5.1 kΩ CC resistors, then the fuse, then the optional switch, then the +5 V and GND rails. Continuity from +5 V to GND must not beep steadily. Plug in the power bank. **Pass:** the rail measures about 4.8–5.2 V, red lead on +5 V, polarity positive. If a USB-C-to-C cable reads 0 V, the CC resistors are missing or on the wrong pads.
+Wire USB-C breakout, with the 5.1 kΩ CC1 resistor (and a second one on CC2 if your breakout has that pad), then the fuse, then the optional switch, then the +5 V and GND rails. Continuity from +5 V to GND must not beep steadily. Plug in the power bank. **Pass:** the rail measures about 4.8–5.2 V, red lead on +5 V, polarity positive. If a USB-C-to-C cable reads 0 V, flip the plug at the breakout end. If it still reads 0 V, the CC resistor is missing or on the wrong pad. See [USB-C CC resistors](#usb-c-cc-resistors).
 
 ### Stage 2: ESP32 on the 5 V rail
 
@@ -552,7 +558,7 @@ Env: `stage3\_led` (`firmware/src/stages/stage3\_led.cpp`).
 Start with one group of three. Red to +5 V, white to GND, 1000 µF across them (stripe to GND), green from GPIO18 through 330–470 Ω. Try that direct wire first.
 
 ```
-pio run -e stage3\_led -t upload
+pio run -e stage3_led -t upload
 ```
 
 You should see red, then green, then blue, then dim white, one LED at a time. Then insert the level shifter as wired above and repeat. Then chain all four groups at the real wire lengths and repeat.
@@ -564,7 +570,7 @@ You should see red, then green, then blue, then dim white, one LED at a time. Th
 Wire tip through the optional 1 kΩ to GPIO32, sleeve to GND.
 
 ```
-pio run -e stage4\_switch -t upload  
+pio run -e stage4_switch -t upload
 pio device monitor
 ```
 
@@ -575,7 +581,7 @@ Press briefly, then hold. **Pass:** each press prints one `DOWN` and one `UP` li
 Wire the button between GPIO33 and GND.
 
 ```
-pio run -e stage5\_pause -t upload  
+pio run -e stage5_pause -t upload
 pio device monitor
 ```
 
@@ -589,10 +595,10 @@ Leave student devices unplugged until the last step of this stage.
 
 2. With the ESP32 powered and sharing GND, touch each IN to the ESP32 3V3 pin. The relay should click on and the board LED should light. Touch that IN to GND. It should click off. Do this for all four inputs. If a channel is weak or silent, stop and build the transistor fallback before continuing.
 
-3. Wire IN1/IN2 to GPIO25, GPIO26, GPIO27, and GPIO14.
+3. Wire IN1/IN2 to GPIO25, GPIO26, GPIO27, and GPIO14, each with its 10 kΩ pull-down to GND.
 
 ```
-pio run -e stage6\_relay -t upload  
+pio run -e stage6_relay -t upload
 pio device monitor
 ```
 
@@ -607,7 +613,7 @@ Last, plug one cord into a power select box and a battery-powered toy, or whatev
 The switch from Stage 4 stays on GPIO32. You can also use the onboard **BOOT button (GPIO0)** on the ESP32 dev board to test without external switch wiring. (Note: the **EN button** is hardware reset and cannot be used as an input).
 
 ```
-pio run -e stage7\_keyboard -t upload
+pio run -e stage7_keyboard -t upload
 ```
 
 On the iPad: Settings → Bluetooth → tap **AAC Scanner**. Open Notes, put the cursor in a note, and long-press the switch or BOOT button (≥ 1 s). **Pass:** `1` and a new line, then `2`, then `3`, then `4`, then `1` again. The onboard LED (GPIO2) blinks while advertising and stays solid when connected to iOS.
@@ -619,7 +625,7 @@ iPadOS usually hides the on-screen keyboard while a hardware keyboard is connect
 For a full standalone simulation of the ESP32 connecting to an iOS device (both BLE HID keyboard and GATT configuration/status service):
 
 ```
-pio run -e stage8\_ios\_sim -t upload
+pio run -e stage8_ios_sim -t upload
 ```
 
 This bench simulator runs entirely on the bare ESP32-WROOM-32 board:
@@ -700,16 +706,18 @@ Device name: `AAC Scanner`. The keyboard library also sends the manufacturer str
 
 The custom service is added on the same GATT server as the HID keyboard, after the HID services exist and before advertising starts. The custom service UUID is not in the normal advertisement. The advertisement is already full with the HID UUID, the name, and appearance. The app finds the device with `retrieveConnectedPeripherals(withServices:)` and the scanner service UUID, or by scanning for the name `AAC Scanner`.
 
-iOS often hides an already-paired keyboard from a BLE scan, because the system owns that connection. An app can still reach the other services on that device by retrieving connected peripherals for this service UUID and then connecting with Core Bluetooth. That call is untested here. If it fails, hold PAUSE while powering on. The firmware skips the keyboard, advertises the scanner service UUID, and stays paused. Save settings, then reboot into normal mode. Settings cannot be changed live in that fallback.
+iOS often hides an already-paired keyboard from a BLE scan, because the system owns that connection. An app can still reach the other services on that device by retrieving connected peripherals for this service UUID and then connecting with Core Bluetooth. That call is untested here. If it fails, hold PAUSE while powering on. The firmware skips the keyboard, advertises the scanner service UUID, and stays paused. Save settings, then reboot into normal mode. Settings cannot be changed live in that fallback. In that mode the scanner accepts only factory reset (`7F A5`); pause, resume, and relay commands are ignored, so it stays dark with every relay off.
 
 iOS caches GATT layouts. If services change after pairing, forget the device under Settings → Bluetooth and pair again.
 
 | Item | UUID | Properties |
 | - | - | - |
 | Scanner service | `A5C00001-7D2B-4F6E-9C31-5B8E2A1D0C4F` | — |
-| Config | `A5C00002-7D2B-4F6E-9C31-5B8E2A1D0C4F` | Read, Write |
-| Status | `A5C00003-7D2B-4F6E-9C31-5B8E2A1D0C4F` | Read, Notify |
-| Command | `A5C00004-7D2B-4F6E-9C31-5B8E2A1D0C4F` | Write |
+| Config | `A5C00002-7D2B-4F6E-9C31-5B8E2A1D0C4F` | Read, Write (encrypted) |
+| Status | `A5C00003-7D2B-4F6E-9C31-5B8E2A1D0C4F` | Read (encrypted), Notify |
+| Command | `A5C00004-7D2B-4F6E-9C31-5B8E2A1D0C4F` | Write (encrypted) |
+
+Config, status reads, and commands need an encrypted, bonded link. That keeps a phone in Bluetooth range from pausing the scanner or pulsing a relay. In normal mode the iPad is already bonded from keyboard pairing, so the app connects with no extra prompt. In config-only mode the firmware asks for the same bonding. If iOS shows a pairing request, accept it. If reads fail with an authentication error, forget **AAC Scanner** under Settings → Bluetooth and pair again.
 
 
 On a long press the device types the choice number (`1`–`N`) then Enter, unless config flag bit1 is set (physical position instead). If that position is set to iPad + relay, the relay still closes when the keyboard is not connected.
@@ -750,8 +758,8 @@ Mode `0` is iPad only. Mode `1` is iPad + relay. Colors and modes belong to the 
 | `01` | Pause |
 | `02` | Resume (starts at the first choice) |
 | `03` | Toggle pause |
-| `10 nn` | Pulse relay position `nn` (`01`–`04`) for about 200 ms. Ignored if a relay is already closed. |
-| `7F A5` | Factory-reset settings to the defaults |
+| `10 nn` | Pulse relay position `nn` (`01`–`04`) for about 200 ms. Ignored if a relay is already closed, and in config-only mode. |
+| `7F A5` | Factory-reset settings to the defaults. The only command accepted in config-only mode. |
 
 
 ### Example config
@@ -759,10 +767,10 @@ Mode `0` is iPad only. Mode `1` is iPad + relay. Colors and modes belong to the 
 Four choices, 2.0 s scan, 30 s hold, 1000 ms long press, Enter on, choice-number keys. Position 1 red with relay, 2 green with relay, 3 blue iPad-only, 4 yellow iPad-only, all at full per-position brightness:
 
 ```
-01 04 14 00 2C 01 E8 03 01  
-FF 00 00 FF 01  
-00 FF 00 FF 01  
-00 00 FF FF 00  
+01 04 14 00 2C 01 E8 03 01
+FF 00 00 FF 01
+00 FF 00 FF 01
+00 00 FF FF 00
 FF FF 00 FF 00
 ```
 
@@ -770,13 +778,13 @@ The iPad app should read and write this layout, subscribe to Status, and capture
 
 ## Prints
 
-Parametric OpenSCAD is in [cad/](file:///home/grahamthetvi/Projects/Switch2GO_AAC_Companion/cad/). Every dimension below is a starting size. Measure the strip, the jack thread, the button bushing, the board thickness, and the mounting holes, then change the named variables at the top of each file.
+Parametric OpenSCAD is in [cad/](cad/). Every dimension below is a starting size. Measure the strip, the jack thread, the button bushing, the board thickness, and the mounting holes, then change the named variables at the top of each file.
 
 ```
-openscad -o /tmp/led\_hood.stl cad/led\_hood.scad  
-openscad -o /tmp/edge\_clip.stl cad/edge\_clip.scad  
-openscad -D 'part="bottom"' -o /tmp/case\_bottom.stl cad/electronics\_case.scad  
-openscad -D 'part="lid"' -o /tmp/case\_lid.stl cad/electronics\_case.scad
+openscad -o /tmp/led_hood.stl cad/led_hood.scad
+openscad -o /tmp/edge_clip.stl cad/edge_clip.scad
+openscad -D 'part="bottom"' -o /tmp/case_bottom.stl cad/electronics_case.scad
+openscad -D 'part="lid"' -o /tmp/case_lid.stl cad/electronics_case.scad
 ```
 
 **Hood** (`cad/led\_hood.scad`), one per position. A rectangular snoot matches three LEDs in a row better than a round cone. Starting inner opening about 55 × 14 mm, flaring to about 90–110 × 50–70 mm over a depth of 50–70 mm. Mount it above or beside the choice, tilted about 30–45° toward the surface, mouth about 80–150 mm from the board, opening facing away from the student. Sit at the student’s eye height. If you can see an LED, lengthen the visor or increase the tilt. Check the teacher’s angle too. Matte black PLA, three or more walls. Print the hood mouth-down. The rail in that file is a channel a bit wider than the strip, with a lip and zip-tie slots, a wire slot at the DIN end, and a data-arrow mark.

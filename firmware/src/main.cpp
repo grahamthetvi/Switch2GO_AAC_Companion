@@ -314,11 +314,17 @@ class CmdCallbacks : public NimBLECharacteristicCallbacks {
 
 void setupConfigService(NimBLEServer *server) {
   NimBLEService *svc = server->createService(SVC_UUID);
-  cfgChar = svc->createCharacteristic(CFG_UUID, NIMBLE_PROPERTY::READ |
-                                                    NIMBLE_PROPERTY::WRITE);
+  // Encrypted characteristics: only a bonded (paired) device can read
+  // settings, change them, or send commands. Without this, any phone in
+  // Bluetooth range could pause the scanner or pulse a relay.
+  cfgChar = svc->createCharacteristic(
+      CFG_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_ENC |
+                    NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_ENC);
   statusChar = svc->createCharacteristic(
-      STATUS_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
-  cmdChar = svc->createCharacteristic(CMD_UUID, NIMBLE_PROPERTY::WRITE);
+      STATUS_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_ENC |
+                       NIMBLE_PROPERTY::NOTIFY);
+  cmdChar = svc->createCharacteristic(
+      CMD_UUID, NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_ENC);
   cfgChar->setCallbacks(&cfgCallbacks);
   cmdChar->setCallbacks(&cmdCallbacks);
   uint8_t buf[CFG_LEN];
@@ -398,6 +404,12 @@ void applyConfig(const Config &c) {
 void handleCommand(const uint8_t *d, size_t n, uint32_t now) {
   if (n < 1)
     return;
+  // Config-only mode stays paused with the relays off (see README). Only
+  // factory reset (7F A5) is accepted there; pause/resume/relay are ignored.
+  if (configOnlyMode && d[0] != 0x7F) {
+    Serial.printf("[cmd] 0x%02X ignored in config-only mode\n", d[0]);
+    return;
+  }
   switch (d[0]) {
   case 0x01:
     setPaused(true, now);
@@ -549,6 +561,9 @@ void setup() {
     Serial.println(
         "[ble] CONFIG-ONLY mode (no keyboard). Reboot to return to normal.");
     NimBLEDevice::init(DEVICE_NAME);
+    // Same security as the keyboard path (BleKeyboard sets this itself):
+    // bond, Secure Connections. Needed for the encrypted characteristics.
+    NimBLEDevice::setSecurityAuth(true, true, true);
     NimBLEServer *server = NimBLEDevice::createServer();
     setupConfigService(server);
     NimBLEAdvertising *adv = NimBLEDevice::getAdvertising();
